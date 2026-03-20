@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Palette</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f5f0eb;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;padding:20px}
+  h1{font-size:2rem;font-weight:800;color:#1a1a1a;margin-bottom:6px;letter-spacing:-1px}
+  p{color:#888;font-size:.9rem;margin-bottom:36px}
+  .palette{display:flex;gap:0;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.15);width:min(600px,100%);height:280px;margin-bottom:32px}
+  .swatch{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;cursor:pointer;transition:flex .3s ease;position:relative;overflow:hidden}
+  .swatch:hover{flex:2}
+  .swatch-info{opacity:0;transition:.3s;transform:translateY(10px)}
+  .swatch:hover .swatch-info{opacity:1;transform:translateY(0)}
+  .swatch-hex{font-size:.8rem;font-weight:700;letter-spacing:1px;background:rgba(0,0,0,.2);backdrop-filter:blur(4px);color:#fff;padding:5px 10px;border-radius:100px;display:inline-block}
+  .btn{background:#1a1a1a;color:#fff;border:none;padding:14px 36px;border-radius:100px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:.2s;letter-spacing:.5px}
+  .btn:hover{background:#333;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .hexes{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+  .hex-chip{background:#fff;border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:600;color:#444;cursor:pointer;transition:.2s;border:1px solid #e0d8d0}
+  .hex-chip:hover{transform:scale(1.05)}
+  .hint{font-size:.78rem;color:#aaa;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>Color Palette</h1>
+<p>Click generate to create beautiful palettes — hover to see hex codes</p>
+<div class="palette" id="palette"></div>
+<button class="btn" onclick="generate()">✦ Generate Palette</button>
+<div class="hexes" id="hexes"></div>
+<p class="hint">Click any color chip to copy hex</p>
+<script>
+function hsl2hex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h/30)%12;const c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+function generate(){
+  const baseH=Math.random()*360;
+  const palettes=[
+    [0,30,60,210,240],
+    [0,120,240,60,180],
+    [0,15,-15,180,195],
+    [0,45,90,135,180]
+  ];
+  const offsets=palettes[Math.floor(Math.random()*palettes.length)];
+  const colors=offsets.map(o=>{
+    const h=(baseH+o+360)%360;
+    const s=55+Math.random()*30;
+    const l=35+Math.random()*40;
+    return hsl2hex(h,s,l);
+  });
+  document.getElementById('palette').innerHTML=colors.map(c=>`<div class="swatch" style="background:${c}"><div class="swatch-info"><span class="swatch-hex">${c}</span></div></div>`).join('');
+  document.getElementById('hexes').innerHTML=colors.map(c=>`<div class="hex-chip" style="border-left:4px solid ${c}" onclick="navigator.clipboard.writeText('${c}');this.textContent='Copied!'  ;setTimeout(()=>this.textContent='${c}',1500)">${c}</div>`).join('');
+}
+generate();
+</script>
+</body>
+</html>
